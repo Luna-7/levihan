@@ -72,8 +72,8 @@ class SecureResourceFetchError extends Error {
 
 const SECURE_RESOURCE_TIMEOUT_MS = 60_000;
 const SECURE_CIPHER_CACHE_NAME = 'levihan-secure-cipher-v1';
-const SECURE_CIPHER_CACHE_MAX_BYTES = 96 * 1024 * 1024;
-const SECURE_CIPHER_CACHE_MAX_ENTRIES = 2;
+const SECURE_CIPHER_CACHE_MAX_BYTES = 384 * 1024 * 1024;
+const SECURE_CIPHER_CACHE_MAX_ENTRIES = 10;
 const SECURE_CIPHER_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const SECURE_CIPHER_CACHE_TIME_HEADER = 'x-levihan-cached-at';
 const SECURE_CIPHER_CACHE_SIZE_HEADER = 'x-levihan-cache-bytes';

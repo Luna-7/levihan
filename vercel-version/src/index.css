@@ -1103,6 +1103,279 @@ body.immersive-on .retro-frame-card > .absolute {
   animation-play-state: paused;
 }
 
+/* 名单在漫画公告栏上方持续展示；弹窗提供完整、静态且可滚动的名单。 */
+.comic-supporters-ticker {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  border: 0.5px solid var(--amber-6);
+  border-radius: 8px;
+  background: var(--amber-2);
+  color: var(--green-12);
+  padding: 4px 8px;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.comic-supporters-ticker:hover {
+  background: var(--amber-3);
+}
+
+.comic-supporters-ticker:focus-visible {
+  outline: 2px solid var(--amber-8);
+  outline-offset: 2px;
+}
+
+.comic-supporters-angel {
+  width: 3.75rem;
+  height: 3.75rem;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.comic-supporters-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.comic-supporters-heading {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.comic-supporters-window {
+  width: 100%;
+  height: 20px;
+  overflow: hidden;
+}
+
+.comic-supporters-track {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  animation-name: comic-supporters-vertical-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.comic-supporters-run {
+  display: flex;
+  width: 100%;
+  flex: 0 0 auto;
+  flex-direction: column;
+}
+
+.comic-supporters-entry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  width: 100%;
+  height: 20px;
+  flex: 0 0 20px;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.comic-supporters-person {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.comic-supporters-person + .comic-supporters-person {
+  border-left: 0.5px solid var(--gray-6);
+}
+
+.comic-supporters-entry-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comic-supporters-ticker:hover .comic-supporters-track,
+.comic-supporters-ticker:focus .comic-supporters-track {
+  animation-play-state: paused;
+}
+
+.comic-supporters-close:focus-visible,
+.comic-supporters-retry:focus-visible {
+  outline: 2px solid var(--amber-8);
+  outline-offset: 2px;
+}
+
+.comic-supporters-dialog {
+  width: min(32rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  overflow: hidden;
+  border: 0.5px solid var(--amber-6);
+  border-radius: 12px;
+  background-color: var(--amber-2);
+  background-image: var(--comic-paper-grain);
+  color: var(--green-12);
+  padding: 0;
+}
+
+.comic-supporters-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.comic-supporters-dialog-header {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 0.5px solid var(--gray-6);
+  padding: 6px 12px 6px 16px;
+}
+
+.comic-supporters-dialog-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.comic-supporters-close {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gray-11);
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.comic-supporters-close:hover {
+  background: var(--amber-3);
+  color: var(--green-12);
+}
+
+.comic-supporters-dialog-content {
+  max-height: calc(100dvh - 5.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.comic-supporters-dialog-content p {
+  margin: 0;
+}
+
+.comic-supporters-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comic-supporters-list li {
+  display: flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid var(--amber-6);
+  border-radius: 4px;
+  background: var(--amber-1);
+  padding: 5px 8px;
+}
+
+.comic-supporters-name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comic-supporters-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.comic-supporters-retry {
+  min-height: 40px;
+  flex: 0 0 auto;
+  border: 0.5px solid var(--amber-8);
+  border-radius: 4px;
+  background: var(--amber-1);
+  color: var(--green-12);
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@keyframes comic-supporters-vertical-scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@media (max-width: 420px) {
+  .comic-supporters-ticker {
+    gap: 0.25rem;
+    padding-inline: 4px;
+  }
+
+  .comic-supporters-angel {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-supporters-track {
+    animation: none;
+  }
+
+  .comic-supporters-run[aria-hidden="true"] {
+    display: none;
+  }
+
+  .comic-supporters-ticker,
+  .comic-supporters-close {
+    transition: none;
+  }
+}
+
 @keyframes tab-track-slide {
   from { transform: translateX(var(--tab-track-from)); }
   to { transform: translateX(var(--tab-track-to)); }

@@ -37,6 +37,7 @@ import { webPushPermission, enableWebPush } from '../utils/webPush';
 import { TeaPartyInteractiveZipline } from './TeaPartyInteractiveZipline';
 import { ComicMusicPlayer, isComicMusicFile, prepareComicMusic, stopComicMusic } from './ComicMusicPlayer';
 import { CardPatternOverlay } from './CardPatternOverlay';
+import { ComicSupportersTicker } from './ComicSupportersTicker';
 
 interface Props {
   onShowToast: (msg: string) => void;
@@ -104,6 +105,10 @@ export const DoujinshiArchive: React.FC<Props> = ({ onShowToast, mode = 'main' }
   const [comicAnnouncementState, setComicAnnouncementState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [comicAnnouncementReload, setComicAnnouncementReload] = useState(0);
   const [selectedComicAnnouncement, setSelectedComicAnnouncement] = useState<ComicAnnouncement | null>(null);
+  const [commentBook, setCommentBook] = useState<DoujinBookItem | null>(null);
+  const commentDialogRef = useRef<HTMLDivElement | null>(null);
+  const commentCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const commentDialogTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [expandedComicAnnouncementImage, setExpandedComicAnnouncementImage] = useState('');
   const comicAnnouncementHangeLine = useMemo(
     () => COMIC_ANNOUNCEMENT_HANGE_LINES[Math.floor(Math.random() * COMIC_ANNOUNCEMENT_HANGE_LINES.length)],
@@ -302,6 +307,55 @@ export const DoujinshiArchive: React.FC<Props> = ({ onShowToast, mode = 'main' }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [expandedComicAnnouncementImage, selectedComicAnnouncement]);
+
+  useEffect(() => {
+    if (!commentBook) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => commentCloseButtonRef.current?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setCommentBook(null);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const dialog = commentDialogRef.current;
+      if (!dialog) return;
+      const focusable: HTMLElement[] = [];
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ).forEach((element) => {
+        if (element.getClientRects().length > 0) focusable.push(element);
+      });
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      const trigger = commentDialogTriggerRef.current;
+      window.requestAnimationFrame(() => trigger?.focus());
+    };
+  }, [commentBook]);
 
   useEffect(() => {
     let alive = true;
@@ -969,6 +1023,54 @@ export const DoujinshiArchive: React.FC<Props> = ({ onShowToast, mode = 'main' }
         </div>,
         document.body
       )}
+      {mode === 'comic' && commentBook && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[1250] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/55 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            soundManager.playWoodTap();
+            setCommentBook(null);
+          }}
+        >
+          <div
+            ref={commentDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="comic-comments-dialog-title"
+            tabIndex={-1}
+            className="comic-paper-surface flex max-h-[calc(100dvh-1.5rem)] min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-[22px] border-[0.5px] border-[var(--amber-6)] text-[var(--green-12)] focus:outline-none"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b-[0.5px] border-[var(--gray-6)] px-4 py-3">
+              <div className="min-w-0">
+                <h2 id="comic-comments-dialog-title" className="truncate text-sm font-semibold">{commentBook.titleZh}</h2>
+              </div>
+              <button
+                ref={commentCloseButtonRef}
+                type="button"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--gray-11)] transition-colors duration-150 ease-out hover:bg-[var(--gray-3)] hover:text-[var(--gray-12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amber-8)]"
+                onClick={() => {
+                  soundManager.playWoodTap();
+                  setCommentBook(null);
+                }}
+                aria-label="关闭评论区"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 sm:px-4 sm:pb-4">
+              <MangaCommentSection
+                bookId={commentBook.id}
+                bookTitle={commentBook.titleZh}
+                onShowToast={onShowToast}
+                onCommentCountChange={refreshComicCommentCounts}
+                previewMode={commentPreviewMode}
+              />
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
       {mode === 'comic' && (
         <>
           <TeaPartyInteractiveZipline onShowToast={onShowToast} />
@@ -1002,6 +1104,7 @@ export const DoujinshiArchive: React.FC<Props> = ({ onShowToast, mode = 'main' }
               </span>
             </button>
           </div>
+          <ComicSupportersTicker />
           <section
             aria-labelledby="comic-announcements-heading"
             className="overflow-hidden rounded-2xl border-[0.5px] border-[#E8E1CE] bg-[var(--bg-card)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
@@ -1393,14 +1496,23 @@ export const DoujinshiArchive: React.FC<Props> = ({ onShowToast, mode = 'main' }
 
                     </div>
                   </div>
-                  <div
-                    className="col-start-1 row-start-2 flex min-w-0 items-center justify-start gap-1 border-t-[0.5px] border-[var(--gray-6)] pt-3 text-xs text-[var(--gray-11)]"
-                    role="img"
-                    aria-label={`${commentCount} 条评论`}
-                    title={`${commentCount} 条评论`}
-                  >
-                    <MessageCircle size={14} aria-hidden="true" className="shrink-0 text-[var(--green-11)]" />
-                    <span className="tabular-nums">{commentCount}</span>
+                  <div className="col-start-1 row-start-2 flex min-w-0 items-center justify-start border-t-[0.5px] border-[var(--gray-6)] pt-3">
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`打开《${book.titleZh}》评论区，共 ${commentCount} 条评论`}
+                      title="打开评论区"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        commentDialogTriggerRef.current = event.currentTarget;
+                        setCommentBook(book);
+                        soundManager.playBlip();
+                      }}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-xs text-[var(--gray-11)] transition-colors duration-150 ease-out hover:bg-[var(--gray-3)] hover:text-[var(--green-12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--amber-8)]"
+                    >
+                      <MessageCircle size={14} aria-hidden="true" className="shrink-0 text-[var(--green-11)]" />
+                      <span className="tabular-nums">{commentCount}</span>
+                    </button>
                   </div>
                   <div className="col-start-2 row-start-2 flex min-w-0 items-center gap-2 border-t-[0.5px] border-[var(--gray-6)] pt-3">
                     <div className="flex min-w-0 flex-1 flex-nowrap gap-1 overflow-hidden">
